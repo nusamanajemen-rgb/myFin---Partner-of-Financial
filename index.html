@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A3670" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="myFin App" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <title>myFin App — partner of financial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            nusantara: {
+              950: '#061E42',
+              900: '#0A3670',
+              800: '#0F4C9C',
+              700: '#1557B0',
+              600: '#1B66C9',
+              500: '#2B7DE9',
+              100: '#E6F0FD',
+              50: '#F4F8FE',
+            },
+            emas: {
+              600: '#B87E14',
+              500: '#D99B26',
+              400: '#F5B027',
+              100: '#FEF5E2',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F2F6FC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Live Ticker Animation */
+    @keyframes tickerSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-ticker {
+      display: flex;
+      width: max-content;
+      animation: tickerSlide 28s linear infinite;
+    }
+    .animate-ticker:hover {
+      animation-play-state: paused;
+    }
+
+    /* Price Flash Animations */
+    @keyframes flashGreen {
+      0% { background-color: rgba(16, 185, 129, 0.25); }
+      100% { background-color: transparent; }
+    }
+    @keyframes flashRed {
+      0% { background-color: rgba(244, 63, 94, 0.25); }
+      100% { background-color: transparent; }
+    }
+    .flash-up {
+      animation: flashGreen 0.9s ease-out;
+    }
+    .flash-down {
+      animation: flashRed 0.9s ease-out;
+    }
+
+    /* App Card Elevation */
+    .app-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: 0 4px 20px -2px rgba(10, 54, 112, 0.05);
+    }
+    .nusantara-gradient {
+      background: linear-gradient(135deg, #072959 0%, #0E4894 55%, #1762C4 100%);
+    }
+    .nusantara-luxe-light {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F2F7FF 52%, #FFF9EC 100%);
+      border: 1px solid rgba(15, 76, 156, 0.16);
+      box-shadow: 0 12px 32px -6px rgba(10, 54, 112, 0.09);
+    }
+    .nusantara-card-pattern {
+      background-image: radial-gradient(circle at 92% 15%, rgba(217, 155, 38, 0.18) 0%, transparent 45%),
+                        radial-gradient(circle at 8% 88%, rgba(27, 102, 201, 0.12) 0%, transparent 50%);
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-nusantara-700 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Desktop Sidebar Navigation Rail -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30">
+      <!-- Brand Header -->
+      <div class="p-6 border-b border-slate-100">
+        <div class="flex items-center gap-3.5">
+          <!-- Custom SVG Logo replicating uploaded myFin monogram -->
+          <div class="w-12 h-12 rounded-2xl bg-nusantara-50 border border-nusantara-100 flex items-center justify-center shadow-sm shrink-0">
+            <svg viewBox="0 0 120 110" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="myFinGrad1" x1="15" y1="15" x2="105" y2="95" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1967D2"/>
+                  <stop offset="55%" stop-color="#0D4796"/>
+                  <stop offset="100%" stop-color="#072B5E"/>
+                </linearGradient>
+              </defs>
+              <!-- Rounded Pill Geometric M -->
+              <path d="M22 72V32C22 21.5 34.5 16.5 41.8 24L60 43L78.2 24C85.5 16.5 98 21.5 98 32V56C98 63.5 91.5 69 84.2 67.8C79.8 67 76.5 63.2 76.5 58.7V47L65.5 58.5C62.5 61.6 57.5 61.6 54.5 58.5L43.5 47V72C43.5 78.1 38.6 83 32.5 83C26.4 83 22 78.1 22 72Z" fill="url(#myFinGrad1)"/>
+              <!-- Floating Bottom-Right Dot -->
+              <circle cx="88" cy="85" r="11.5" fill="url(#myFinGrad1)"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xl font-extrabold tracking-tight text-nusantara-900">myFin</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emas-100 text-emas-600">PRO</span>
+            </div>
+            <p class="text-xs font-medium text-slate-500 tracking-wide">partner of financial</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto" id="desktop-nav">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          <span>Dashboard Utama</span>
+        </button>
+
+        <button data-tab="transaksi" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Catatan Keuangan</span>
+        </button>
+
+        <button data-tab="hutang" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span>Hutang & Rasio</span>
+        </button>
+
+        <button data-tab="investasi" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          <span>Investasi Realtime</span>
+          <span class="ml-auto flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>LIVE
+          </span>
+        </button>
+
+        <button data-tab="bisnis" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          <span>Keuntungan Bisnis</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Quick Action & Settings -->
+      <div class="p-4 border-t border-slate-100 space-y-2.5">
+        <button onclick="openQuickModal('transaksi')" class="w-full py-3 px-4 rounded-xl nusantara-gradient text-white font-semibold text-sm shadow-md shadow-nusantara-900/20 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Catat Transaksi Cepat</span>
+        </button>
+
+        <button data-tab="pengaturan" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Data & Pengaturan</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 lg:pl-72 flex flex-col min-h-screen pb-24 lg:pb-8">
+
+      <!-- Top Mobile & Desktop App Header -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-4 sm:px-8 py-3.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <!-- Mobile Logo + Title -->
+          <div class="flex items-center gap-3 lg:hidden">
+            <div class="w-10 h-10 rounded-xl bg-nusantara-50 border border-nusantara-100 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 120 110" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 72V32C22 21.5 34.5 16.5 41.8 24L60 43L78.2 24C85.5 16.5 98 21.5 98 32V56C98 63.5 91.5 69 84.2 67.8C79.8 67 76.5 63.2 76.5 58.7V47L65.5 58.5C62.5 61.6 57.5 61.6 54.5 58.5L43.5 47V72C43.5 78.1 38.6 83 32.5 83C26.4 83 22 78.1 22 72Z" fill="#0D4796"/>
+                <circle cx="88" cy="85" r="11.5" fill="#0D4796"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-base font-extrabold text-nusantara-900 leading-tight">myFin <span class="text-xs font-semibold text-emas-600">App</span></h1>
+              <p class="text-[11px] text-slate-500 leading-none">partner of financial</p>
+            </div>
+          </div>
+
+          <!-- Desktop Page Context -->
+          <div class="hidden lg:block">
+            <h2 id="header-page-title" class="text-lg font-bold text-slate-900">Dashboard Eksekutif</h2>
+            <p class="text-xs text-slate-500" id="header-date-display">Memuat tanggal...</p>
+          </div>
+
+          <!-- Right Controls: Privacy Toggle, Live Market Status, Settings (Mobile) -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Direct Install App Button (Appears when installable or via guide) -->
+            <button id="header-install-btn" onclick="triggerPWAInstall()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full nusantara-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Install App</span>
+            </button>
+
+            <!-- Live Market Pill -->
+            <button onclick="switchTab('investasi')" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-nusantara-50 border border-nusantara-100 text-xs font-semibold text-nusantara-800 hover:bg-nusantara-100 transition">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>IHSG & Portofolio</span>
+              <span id="header-portfolio-badge" class="font-bold text-emerald-600 tabular-nums">+0.0%</span>
+            </button>
+
+            <!-- Hide/Show Nominal Privacy Button -->
+            <button id="privacy-toggle-btn" onclick="togglePrivacy()" title="Sembunyikan/Tampilkan Nominal" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition flex items-center gap-1.5 text-xs font-semibold">
+              <svg id="eye-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="eye-icon-closed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              <span class="hidden md:inline" id="privacy-label">Mode Privat</span>
+            </button>
+
+            <!-- Mobile Settings Button -->
+            <button onclick="switchTab('pengaturan')" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Pengaturan">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Viewport Container -->
+      <main id="app-viewport" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
+        <!-- Views injected via JavaScript -->
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-lg border-t border-slate-200 z-30 safe-bottom">
+      <div class="grid grid-cols-5 items-center h-16 px-1">
+        <button data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-semibold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          <span>Beranda</span>
+        </button>
+
+        <button data-tab="transaksi" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-semibold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Keuangan</span>
+        </button>
+
+        <!-- Center Floating Quick Add Button -->
+        <div class="flex items-center justify-center -mt-6">
+          <button onclick="openQuickModal('transaksi')" class="w-14 h-14 rounded-2xl nusantara-gradient text-white shadow-lg shadow-nusantara-900/30 flex items-center justify-center active:scale-95 transition border-4 border-white">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+
+        <button data-tab="hutang" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-semibold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Hutang</span>
+        </button>
+
+        <button data-tab="more" onclick="toggleMobileMoreDrawer()" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          <span>Invest & Bisnis</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Mobile Drawer for Investasi & Bisnis -->
+  <div id="mobile-more-drawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-xs" onclick="toggleMobileMoreDrawer()"></div>
+    <div class="absolute bottom-0 inset-x-0 bg-white rounded-t-3xl p-6 space-y-4 shadow-2xl safe-bottom">
+      <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-2"></div>
+      <h3 class="text-base font-bold text-slate-900">Modul Kekayaan & Usaha</h3>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="switchTab('investasi'); toggleMobileMoreDrawer();" class="p-4 rounded-2xl bg-nusantara-50 border border-nusantara-100 text-left space-y-2 active:scale-98 transition">
+          <div class="w-10 h-10 rounded-xl bg-nusantara-800 text-white flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </div>
+          <div>
+            <p class="font-bold text-sm text-nusantara-950">Investasi Live</p>
+            <p class="text-xs text-slate-500">Saham, Emas, Kripto</p>
+          </div>
+        </button>
+        <button onclick="switchTab('bisnis'); toggleMobileMoreDrawer();" class="p-4 rounded-2xl bg-emas-100/60 border border-emas-400/30 text-left space-y-2 active:scale-98 transition">
+          <div class="w-10 h-10 rounded-xl bg-emas-500 text-white flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </div>
+          <div>
+            <p class="font-bold text-sm text-slate-900">Laba Bisnis</p>
+            <p class="text-xs text-slate-500">Omzet, HPP & Margin</p>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Universal Quick Action Modal -->
+  <div id="universal-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-xs transition-opacity" onclick="closeModal()"></div>
+    <div class="relative bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-100 overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 nusantara-gradient text-white flex items-center justify-between">
+        <div>
+          <h3 id="modal-title" class="text-base font-bold">Catat Aktivitas Keuangan</h3>
+          <p class="text-xs text-blue-100">myFin App • partner of financial</p>
+        </div>
+        <button onclick="closeModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Mode Switcher Pills -->
+      <div class="px-6 pt-4 pb-2 bg-slate-50 border-b border-slate-200/70 flex gap-2 overflow-x-auto">
+        <button onclick="setModalMode('transaksi')" data-modal-mode="transaksi" class="modal-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition">Pemasukan/Keluar</button>
+        <button onclick="setModalMode('hutang')" data-modal-mode="hutang" class="modal-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition">Tambah Hutang</button>
+        <button onclick="setModalMode('investasi')" data-modal-mode="investasi" class="modal-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition">Beli/Jual Aset</button>
+        <button onclick="setModalMode('bisnis')" data-modal-mode="bisnis" class="modal-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition">Catat Bisnis</button>
+      </div>
+
+      <!-- Modal Dynamic Body -->
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-4">
+        <!-- Form injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Secondary Modal (Pay Debt / Edit Budget) -->
+  <div id="secondary-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-xs" onclick="closeSecondaryModal()"></div>
+    <div class="relative bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
+      <div class="px-6 py-4 bg-nusantara-900 text-white flex items-center justify-between">
+        <h3 id="sec-modal-title" class="text-base font-bold">Konfirmasi</h3>
+        <button onclick="closeSecondaryModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="sec-modal-body" class="p-6 space-y-4"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE MANAGEMENT & CLEAN INITIAL STATE (BIRU NUSANTARA SUPER APP)
+    // =========================================================================
+    const STORAGE_KEY = 'myfin_app_state_clean_v1';
+
+    const DEFAULT_STATE = {
+      privacyMode: false,
+      liveMarketActive: true,
+      wallets: [
+        { id: 'w1', name: 'Bank Utama', type: 'Bank', balance: 0, color: '#0F4C9C' },
+        { id: 'w2', name: 'Bank Tabungan', type: 'Bank', balance: 0, color: '#D99B26' },
+        { id: 'w3', name: 'E-Wallet / QRIS', type: 'E-Wallet', balance: 0, color: '#0D9488' },
+        { id: 'w4', name: 'Kas Tunai Dompet', type: 'Tunai', balance: 0, color: '#475569' }
+      ],
+      budgets: [
+        { category: 'Makanan & Minuman', limit: 2000000 },
+        { category: 'Transportasi & BBM', limit: 1000000 },
+        { category: 'Tagihan & Utilitas', limit: 1500000 },
+        { category: 'Belanja & Kebutuhan', limit: 1500000 },
+        { category: 'Hiburan & Gaya Hidup', limit: 1000000 }
+      ],
+      transactions: [],
+      monthlyHistory: [
+        { month: 'Jul', income: 0, expense: 0 },
+        { month: 'Agu', income: 0, expense: 0 },
+        { month: 'Sep', income: 0, expense: 0 },
+        { month: 'Okt', income: 0, expense: 0 },
+        { month: 'Nov', income: 0, expense: 0 },
+        { month: 'Des', income: 0, expense: 0 }
+      ],
+      debts: [],
+      investments: [],
+      business: {
+        businessName: 'Bisnis Saya',
+        cashBalance: 0,
+        records: [],
+        monthlyProfitChart: [
+          { month: 'Jul', revenue: 0, profit: 0 },
+          { month: 'Agu', revenue: 0, profit: 0 },
+          { month: 'Sep', revenue: 0, profit: 0 },
+          { month: 'Okt', revenue: 0, profit: 0 },
+          { month: 'Nov', revenue: 0, profit: 0 },
+          { month: 'Des', revenue: 0, profit: 0 }
+        ]
+      }
+    };
+
+    let appState = loadState();
+    let currentTab = 'dashboard';
+    let txFilter = { type: 'all', category: 'all', search: '' };
+    let invFilter = 'all';
+    let debtPayoffStrategy = 'avalanche';
+    let extraMonthlyPayoff = 1000000;
+    let liveInterval = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        console.error('Gagal memuat data:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Gagal menyimpan data:', e);
+      }
+    }
+
+    // =========================================================================
+    // 2. CURRENCY & FORMATTING HELPERS
+    // =========================================================================
+    function formatIDR(num, compact = false) {
+      if (appState.privacyMode) return 'Rp •••••••';
+      const isNegative = num < 0;
+      const absNum = Math.abs(Math.round(num));
+      if (compact) {
+        if (absNum >= 1e9) return `${isNegative ? '-' : ''}Rp ${(absNum / 1e9).toFixed(2).replace('.', ',')} M`;
+        if (absNum >= 1e6) return `${isNegative ? '-' : ''}Rp ${(absNum / 1e6).toFixed(1).replace('.', ',')} Jt`;
+      }
+      return `${isNegative ? '-' : ''}Rp ${absNum.toLocaleString('id-ID')}`;
+    }
+
+    function formatNumber(num) {
+      return Math.round(num).toLocaleString('id-ID');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-nusantara-900 text-white border-nusantara-700',
+        gold: 'bg-emas-500 text-white border-emas-600',
+        danger: 'bg-rose-600 text-white border-rose-700'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.success}`;
+      toast.innerHTML = `
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 3. FINANCIAL METRICS ENGINE
+    // =========================================================================
+    function getMetrics() {
+      const totalLiquidCash = appState.wallets.reduce((sum, w) => sum + w.balance, 0);
+
+      const monthlyIncome = appState.transactions
+        .filter(t => t.type === 'income')
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const monthlyExpense = appState.transactions
+        .filter(t => t.type === 'expense')
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const netCashflow = monthlyIncome - monthlyExpense;
+
+      // Debts
+      const totalRemainingDebt = appState.debts.reduce((sum, d) => sum + Math.max(0, d.totalPrincipal - d.paidAmount), 0);
+      const totalOriginalDebt = appState.debts.reduce((sum, d) => sum + d.totalPrincipal, 0);
+      const totalMonthlyInstallment = appState.debts.reduce((sum, d) => {
+        const rem = d.totalPrincipal - d.paidAmount;
+        return sum + (rem > 0 ? d.monthlyInstallment : 0);
+      }, 0);
+
+      // Investments
+      let totalPortfolioValue = 0;
+      let totalPortfolioCost = 0;
+      appState.investments.forEach(inv => {
+        totalPortfolioValue += inv.units * inv.currentPrice;
+        totalPortfolioCost += inv.units * inv.avgBuyPrice;
+      });
+      const portfolioPnL = totalPortfolioValue - totalPortfolioCost;
+      const portfolioPnLPct = totalPortfolioCost > 0 ? (portfolioPnL / totalPortfolioCost) * 100 : 0;
+
+      // Business
+      const bizRevenue = appState.business.records.filter(r => r.type === 'revenue').reduce((s, r) => s + r.amount, 0);
+      const bizCogs = appState.business.records.filter(r => r.type === 'cogs').reduce((s, r) => s + r.amount, 0);
+      const bizOpex = appState.business.records.filter(r => r.type === 'opex').reduce((s, r) => s + r.amount, 0);
+      const bizNetProfit = bizRevenue - bizCogs - bizOpex;
+      const bizMargin = bizRevenue > 0 ? (bizNetProfit / bizRevenue) * 100 : 0;
+
+      // Net Worth
+      const totalAssets = totalLiquidCash + totalPortfolioValue + appState.business.cashBalance;
+      const netWorth = totalAssets - totalRemainingDebt;
+
+      // Ratios
+      const dtiRatio = monthlyIncome > 0 ? (totalMonthlyInstallment / monthlyIncome) * 100 : 0;
+      const darRatio = totalAssets > 0 ? (totalRemainingDebt / totalAssets) * 100 : 0;
+      const savingsRate = monthlyIncome > 0 ? (netCashflow / monthlyIncome) * 100 : 0;
+
+      return {
+        totalLiquidCash,
+        monthlyIncome,
+        monthlyExpense,
+        netCashflow,
+        totalRemainingDebt,
+        totalOriginalDebt,
+        totalMonthlyInstallment,
+        totalPortfolioValue,
+        totalPortfolioCost,
+        portfolioPnL,
+        portfolioPnLPct,
+        bizRevenue,
+        bizCogs,
+        bizOpex,
+        bizNetProfit,
+        bizMargin,
+        totalAssets,
+        netWorth,
+        dtiRatio,
+        darRatio,
+        savingsRate
+      };
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & PRIVACY CONTROLS
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      updateNavStyles();
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavStyles() {
+      const titles = {
+        dashboard: 'Dashboard Eksekutif',
+        transaksi: 'Catatan Keuangan & Anggaran',
+        hutang: 'Monitoring Hutang & Rasio',
+        investasi: 'Monitoring Investasi Realtime',
+        bisnis: 'Pembukuan Keuntungan Bisnis',
+        pengaturan: 'Pengaturan & Manajemen Data'
+      };
+      const titleEl = document.getElementById('header-page-title');
+      if (titleEl) titleEl.textContent = titles[currentTab] || 'myFin App';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === currentTab;
+        if (isActive) {
+          btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-bold bg-nusantara-900 text-white shadow-md shadow-nusantara-900/15 transition-all';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-nusantara-50 hover:text-nusantara-900 transition-all';
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === currentTab || (btn.dataset.tab === 'more' && (currentTab === 'investasi' || currentTab === 'bisnis'));
+        btn.classList.toggle('text-nusantara-900', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+    }
+
+    function togglePrivacy() {
+      appState.privacyMode = !appState.privacyMode;
+      saveState();
+      document.getElementById('eye-icon-open').classList.toggle('hidden', appState.privacyMode);
+      document.getElementById('eye-icon-closed').classList.toggle('hidden', !appState.privacyMode);
+      document.getElementById('privacy-label').textContent = appState.privacyMode ? 'Tampilkan' : 'Mode Privat';
+      renderCurrentTab();
+    }
+
+    function toggleMobileMoreDrawer() {
+      const drawer = document.getElementById('mobile-more-drawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 5. VIEW RENDERERS
+    // =========================================================================
+    function renderCurrentTab() {
+      const viewport = document.getElementById('app-viewport');
+      const m = getMetrics();
+
+      // Update header badge
+      const badge = document.getElementById('header-portfolio-badge');
+      if (badge) {
+        badge.textContent = `${m.portfolioPnLPct >= 0 ? '+' : ''}${m.portfolioPnLPct.toFixed(2)}%`;
+        badge.className = `font-bold tabular-nums ${m.portfolioPnLPct >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      }
+
+      switch (currentTab) {
+        case 'dashboard':
+          viewport.innerHTML = renderDashboardView(m);
+          break;
+        case 'transaksi':
+          viewport.innerHTML = renderTransactionsView(m);
+          break;
+        case 'hutang':
+          viewport.innerHTML = renderDebtView(m);
+          break;
+        case 'investasi':
+          viewport.innerHTML = renderInvestmentView(m);
+          break;
+        case 'bisnis':
+          viewport.innerHTML = renderBusinessView(m);
+          break;
+        case 'pengaturan':
+          viewport.innerHTML = renderSettingsView(m);
+          break;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 1: DASHBOARD UTAMA
+    // -------------------------------------------------------------------------
+    function renderDashboardView(m) {
+      const dtiStatus = m.dtiRatio <= 30
+        ? { label: 'Sehat (<30%)', bg: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30', badge: 'bg-emerald-50 text-emerald-700' }
+        : m.dtiRatio <= 45
+        ? { label: 'Waspada (30-45%)', bg: 'bg-amber-500/20 text-amber-200 border-amber-400/30', badge: 'bg-amber-50 text-amber-700' }
+        : { label: 'Kritis (>45%)', bg: 'bg-rose-500/20 text-rose-200 border-rose-400/30', badge: 'bg-rose-50 text-rose-700' };
+
+      // Asset Allocation Donut Percentages
+      const totalGross = Math.max(1, m.totalAssets);
+      const pctCash = (m.totalLiquidCash / totalGross) * 100;
+      const pctInv = (m.totalPortfolioValue / totalGross) * 100;
+      const pctBiz = (appState.business.cashBalance / totalGross) * 100;
+
+      // SVG Donut stroke-dasharray calculations (circumference = 2 * pi * 40 ≈ 251.2)
+      const C = 251.2;
+      const dashCash = (pctCash / 100) * C;
+      const dashInv = (pctInv / 100) * C;
+      const dashBiz = (pctBiz / 100) * C;
+
+      // Cashflow 6-Month Bar Chart
+      const maxChartVal = Math.max(...appState.monthlyHistory.map(h => Math.max(h.income, h.expense)), 1);
+
+      return `
+        <!-- Hero Net Worth Card (Luxe Light Biru Nusantara + Gold Accents) -->
+        <section class="nusantara-luxe-light nusantara-card-pattern rounded-3xl p-6 sm:p-8 text-nusantara-950 relative overflow-hidden">
+          <div class="h-1.5 w-full bg-gradient-to-r from-nusantara-900 via-nusantara-600 to-emas-400 absolute top-0 inset-x-0"></div>
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10 pt-1">
+            <div class="space-y-2">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-nusantara-900 text-amber-300 text-xs font-bold shadow-xs">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <span>Total Kekayaan Bersih (Net Worth)</span>
+              </div>
+              <div class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-nusantara-950 tabular-nums">
+                ${formatIDR(m.netWorth)}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                Total Aset <span class="font-extrabold text-nusantara-900 tabular-nums">${formatIDR(m.totalAssets, true)}</span> dikurangi Sisa Hutang <span class="font-extrabold text-rose-600 tabular-nums">${formatIDR(m.totalRemainingDebt, true)}</span>
+              </p>
+            </div>
+
+            <!-- Quick Wallet & Business Snapshot -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:w-auto">
+              <div class="bg-white/90 backdrop-blur-md border border-nusantara-100 rounded-2xl p-3.5 shadow-xs">
+                <p class="text-[11px] text-slate-500 font-semibold">Saldo Likuid Pribadi</p>
+                <p class="text-sm sm:text-base font-extrabold text-nusantara-950 mt-1 tabular-nums">${formatIDR(m.totalLiquidCash, true)}</p>
+              </div>
+              <div class="bg-white/90 backdrop-blur-md border border-nusantara-100 rounded-2xl p-3.5 shadow-xs">
+                <p class="text-[11px] text-slate-500 font-semibold">Portofolio Investasi</p>
+                <p class="text-sm sm:text-base font-extrabold text-emerald-700 mt-1 tabular-nums">${formatIDR(m.totalPortfolioValue, true)}</p>
+              </div>
+              <div class="col-span-2 sm:col-span-1 bg-white/90 backdrop-blur-md border border-emas-400/40 rounded-2xl p-3.5 shadow-xs">
+                <p class="text-[11px] text-slate-500 font-semibold">Kas Bisnis UMKM</p>
+                <p class="text-sm sm:text-base font-extrabold text-emas-600 mt-1 tabular-nums">${formatIDR(appState.business.cashBalance, true)}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 KPI Executive Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- KPI 1: Pemasukan -->
+          <div class="app-card rounded-2xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pemasukan Bulan Ini</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </div>
+            </div>
+            <div class="mt-3">
+              <p class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">${formatIDR(m.monthlyIncome)}</p>
+              <p class="text-xs text-emerald-600 font-semibold mt-1">Arus masuk terverifikasi</p>
+            </div>
+          </div>
+
+          <!-- KPI 2: Pengeluaran -->
+          <div class="app-card rounded-2xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pengeluaran Bulan Ini</span>
+              <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+              </div>
+            </div>
+            <div class="mt-3">
+              <p class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">${formatIDR(m.monthlyExpense)}</p>
+              <p class="text-xs text-slate-500 font-medium mt-1">Sisa Cashflow: <span class="font-bold text-nusantara-800 tabular-nums">${formatIDR(m.netCashflow)}</span></p>
+            </div>
+          </div>
+
+          <!-- KPI 3: Sisa Hutang & Rasio DTI -->
+          <div onclick="switchTab('hutang')" class="app-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer hover:border-nusantara-500 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Rasio Cicilan (DTI)</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${dtiStatus.badge}">${dtiStatus.label}</span>
+            </div>
+            <div class="mt-3">
+              <div class="flex items-baseline gap-2">
+                <p class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">${m.dtiRatio.toFixed(1)}%</p>
+                <span class="text-xs text-slate-500">dari pemasukan</span>
+              </div>
+              <p class="text-xs text-slate-500 font-medium mt-1">Sisa Hutang: <span class="font-bold text-rose-600 tabular-nums">${formatIDR(m.totalRemainingDebt, true)}</span></p>
+            </div>
+          </div>
+
+          <!-- KPI 4: Laba Bisnis & Investasi -->
+          <div onclick="switchTab('bisnis')" class="app-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer hover:border-emas-500 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Laba Bersih Bisnis</span>
+              <div class="w-9 h-9 rounded-xl bg-emas-100 text-emas-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              </div>
+            </div>
+            <div class="mt-3">
+              <p class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">${formatIDR(m.bizNetProfit)}</p>
+              <p class="text-xs text-emas-600 font-bold mt-1">Profit Margin: ${m.bizMargin.toFixed(1)}%</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Charts & Allocation Row -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Cashflow 6-Month Bar Chart -->
+          <div class="app-card rounded-3xl p-6 lg:col-span-2 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Arus Kas 6 Bulan Terakhir</h3>
+                <p class="text-xs text-slate-500">Perbandingan Pemasukan vs Pengeluaran Pribadi</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-semibold">
+                <span class="flex items-center gap-1.5 text-slate-700"><span class="w-3 h-3 rounded-sm bg-nusantara-700"></span>Pemasukan</span>
+                <span class="flex items-center gap-1.5 text-slate-700"><span class="w-3 h-3 rounded-sm bg-emas-400"></span>Pengeluaran</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-6 gap-3 sm:gap-6 items-end h-52 pt-4 px-2 border-b border-slate-100">
+              ${appState.monthlyHistory.map(item => {
+                const incH = Math.max(8, Math.round((item.income / maxChartVal) * 100));
+                const expH = Math.max(8, Math.round((item.expense / maxChartVal) * 100));
+                return `
+                  <div class="flex flex-col items-center gap-2 h-full justify-end group">
+                    <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                      <div style="height: ${incH}%" title="Pemasukan: ${formatIDR(item.income)}" class="w-3.5 sm:w-5 rounded-t-lg bg-nusantara-700 group-hover:bg-nusantara-600 transition-all"></div>
+                      <div style="height: ${expH}%" title="Pengeluaran: ${formatIDR(item.expense)}" class="w-3.5 sm:w-5 rounded-t-lg bg-emas-400 group-hover:bg-emas-500 transition-all"></div>
+                    </div>
+                    <span class="text-xs font-bold text-slate-500">${item.month}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Smart Financial Insight Banner -->
+            <div class="mt-4 p-3.5 rounded-2xl bg-nusantara-50 border border-nusantara-100 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-nusantara-800 text-white flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>
+              </div>
+              <div class="text-xs text-slate-700 leading-relaxed">
+                <span class="font-bold text-nusantara-900">Analisis Cerdas myFin:</span>
+                Rasio tabungan (Savings Rate) Anda bulan ini mencapai <span class="font-bold text-emerald-700">${m.savingsRate.toFixed(1)}%</span> dan rasio cicilan berada di angka <span class="font-bold text-nusantara-800">${m.dtiRatio.toFixed(1)}%</span>. Anda memiliki ruang likuid sebesar <span class="font-bold text-slate-900">${formatIDR(m.netCashflow)}</span> yang dapat dialokasikan ke instrumen investasi berimbal hasil tinggi atau percepatan pelunasan hutang.
+              </div>
+            </div>
+          </div>
+
+          <!-- Asset Allocation Donut Card -->
+          <div class="app-card rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Alokasi Aset & Kekayaan</h3>
+              <p class="text-xs text-slate-500">Distribusi total aset kotor Anda</p>
+            </div>
+
+            <div class="relative w-44 h-44 mx-auto my-4 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                <circle cx="50" cy="50" r="40" fill="transparent" stroke="#E2E8F0" stroke-width="14" />
+                <!-- Kas -->
+                <circle cx="50" cy="50" r="40" fill="transparent" stroke="#0F4C9C" stroke-width="14"
+                  stroke-dasharray="${dashCash} ${C}" stroke-dashoffset="0" />
+                <!-- Investasi -->
+                <circle cx="50" cy="50" r="40" fill="transparent" stroke="#0D9488" stroke-width="14"
+                  stroke-dasharray="${dashInv} ${C}" stroke-dashoffset="${-dashCash}" />
+                <!-- Bisnis -->
+                <circle cx="50" cy="50" r="40" fill="transparent" stroke="#F5B027" stroke-width="14"
+                  stroke-dasharray="${dashBiz} ${C}" stroke-dashoffset="${-(dashCash + dashInv)}" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span class="text-[10px] font-bold uppercase text-slate-400">Total Aset</span>
+                <span class="text-sm font-extrabold text-slate-900 tabular-nums">${formatIDR(m.totalAssets, true)}</span>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50">
+                <span class="flex items-center gap-2 font-semibold text-slate-700"><span class="w-3 h-3 rounded-full bg-nusantara-800"></span>Kas & Bank</span>
+                <span class="font-bold text-slate-900 tabular-nums">${pctCash.toFixed(1)}%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50">
+                <span class="flex items-center gap-2 font-semibold text-slate-700"><span class="w-3 h-3 rounded-full bg-teal-600"></span>Investasi</span>
+          <!-- Wallets & Recent Transactions -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Daftar Dompet / Rekening -->
+          <div class="app-card rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">Dompet & Rekening</h3>
+              <span class="text-xs font-bold text-nusantara-700">${appState.wallets.length} Akun</span>
+            </div>
+            <div class="space-y-3">
+              ${appState.wallets.map(w => `
+                <div class="p-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow-xs shrink-0" style="background:${w.color}">
+                      ${w.name.substring(0, 3).toUpperCase()}
+                    </div>
+                    <div class="truncate">
+                      <p class="text-sm font-bold text-slate-900 truncate">${w.name}</p>
+                      <p class="text-[11px] text-slate-500">${w.type}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-sm font-extrabold text-slate-900 tabular-nums">${formatIDR(w.balance)}</span>
+                    <button onclick="openEditWalletModal('${w.id}')" title="Atur Saldo Awal" class="p-1.5 rounded-lg bg-white border border-slate-200 text-nusantara-700 hover:bg-nusantara-50 transition">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Transaksi Terbaru -->
+          <div class="app-card rounded-3xl p-6 lg:col-span-2 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Aktivitas Keuangan Terbaru</h3>
+                <p class="text-xs text-slate-500">5 transaksi terakhir yang tercatat</p>
+              </div>
+              <button onclick="switchTab('transaksi')" class="text-xs font-bold text-nusantara-700 hover:underline">Lihat Semua →</button>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${appState.transactions.length === 0 ? `
+                <div class="py-10 text-center space-y-2">
+                  <p class="text-sm font-bold text-slate-700">Belum ada catatan transaksi</p>
+                  <p class="text-xs text-slate-500">Klik tombol <strong>Catat Transaksi Cepat</strong> untuk mulai mencatat pemasukan atau pengeluaran Anda.</p>
+                </div>
+              ` : appState.transactions.slice(0, 5).map(tx => `
+                <div class="py-3 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tx.type === 'income' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
+                      ${tx.type === 'income'
+                        ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+                        : '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>'
+                      }
+                    </div>
+                    <div class="truncate">
+                      <p class="text-sm font-bold text-slate-900 truncate">${tx.title}</p>
+                      <p class="text-xs text-slate-500">${tx.category} • ${tx.wallet} • ${tx.date}</p>
+                    </div>
+                  </div>
+                  <span class="text-sm font-extrabold whitespace-nowrap tabular-nums ${tx.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
+                    ${tx.type === 'income' ? '+' : '-'}${formatIDR(tx.amount)}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 2: CATATAN KEUANGAN & SISA ANGGARAN ("MASIH SISA BERAPA")
+    // -------------------------------------------------------------------------
+    function renderTransactionsView(m) {
+      // Calculate budget usage per category
+      const budgetStats = appState.budgets.map(b => {
+        const spent = appState.transactions
+          .filter(t => t.type === 'expense' && t.category === b.category)
+          .reduce((s, t) => s + t.amount, 0);
+        const remaining = b.limit - spent;
+        const pct = Math.min(100, Math.round((spent / Math.max(1, b.limit)) * 100));
+        return { ...b, spent, remaining, pct };
+      });
+
+      const totalBudgetLimit = budgetStats.reduce((s, b) => s + b.limit, 0);
+      const totalBudgetSpent = budgetStats.reduce((s, b) => s + b.spent, 0);
+      const totalBudgetRemaining = totalBudgetLimit - totalBudgetSpent;
+
+      // Filter transactions
+      const filteredTx = appState.transactions.filter(tx => {
+        if (txFilter.type !== 'all' && tx.type !== txFilter.type) return false;
+        if (txFilter.category !== 'all' && tx.category !== txFilter.category) return false;
+        if (txFilter.search && !tx.title.toLowerCase().includes(txFilter.search.toLowerCase())) return false;
+        return true;
+      });
+
+      const uniqueCategories = [...new Set(appState.transactions.map(t => t.category))];
+
+      return `
+        <!-- Top Action Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Catatan Keuangan & Sisa Anggaran</h2>
+            <p class="text-xs text-slate-500">Pantau pemasukan, pengeluaran, dan sisa pos anggaran bulan ini</p>
+          </div>
+          <button onclick="openQuickModal('transaksi')" class="px-5 py-3 rounded-xl nusantara-gradient text-white font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 hover:opacity-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Tambah Pemasukan / Pengeluaran</span>
+          </button>
+        </div>
+
+        <!-- Sisa Anggaran ("Masih Sisa Berapa") Section -->
+        <section class="app-card rounded-3xl p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-nusantara-50 text-nusantara-800 text-[11px] font-bold">Kontrol Pos Anggaran</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1.5">Monitor "Masih Sisa Berapa" Bulan Ini</h3>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-slate-500">Total Sisa Anggaran Tersedia</p>
+              <p class="text-xl font-extrabold tabular-nums ${totalBudgetRemaining >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatIDR(totalBudgetRemaining)}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${budgetStats.map(b => {
+              const barColor = b.pct >= 95 ? 'bg-rose-500' : b.pct >= 75 ? 'bg-amber-500' : 'bg-nusantara-700';
+              return `
+                <div class="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <p class="text-sm font-bold text-slate-900">${b.category}</p>
+                      <p class="text-[11px] text-slate-500">Batas: ${formatIDR(b.limit)}</p>
+                    </div>
+                    <button onclick="openEditBudgetModal('${b.category}', ${b.limit})" class="text-[11px] font-bold text-nusantara-700 hover:underline">Ubah</button>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${b.pct}%"></div>
+                  </div>
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-500">Terpakai: <strong class="text-slate-800 tabular-nums">${formatIDR(b.spent)}</strong></span>
+                    <span class="font-bold tabular-nums ${b.remaining >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                      Sisa: ${formatIDR(b.remaining)}
+                    </span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Transaction Ledger with Filters -->
+        <section class="app-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="setTxTypeFilter('all')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${txFilter.type === 'all' ? 'bg-nusantara-900 text-white' : 'bg-slate-100 text-slate-600'}">Semua</button>
+              <button onclick="setTxTypeFilter('income')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${txFilter.type === 'income' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">Pemasukan</button>
+              <button onclick="setTxTypeFilter('expense')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${txFilter.type === 'expense' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'}">Pengeluaran</button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select onchange="setTxCatFilter(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white text-slate-700">
+                <option value="all">Semua Kategori</option>
+                ${uniqueCategories.map(c => `<option value="${c}" ${txFilter.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+              <input type="text" placeholder="Cari transaksi..." value="${txFilter.search}" oninput="setTxSearch(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-nusantara-600" />
+            </div>
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            ${filteredTx.length === 0 ? `
+              <div class="py-12 text-center text-slate-400 text-sm">Tidak ada transaksi yang sesuai filter.</div>
+            ` : filteredTx.map(tx => `
+              <div class="py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/70 px-2 rounded-xl transition">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tx.type === 'income' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
+                    ${tx.type === 'income'
+                      ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+                      : '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>'
+                    }
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-900 truncate">${tx.title}</p>
+                    <p class="text-xs text-slate-500">${tx.category} • <span class="font-semibold text-nusantara-800">${tx.wallet}</span> • ${tx.date}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span class="text-sm font-extrabold tabular-nums ${tx.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
+                    ${tx.type === 'income' ? '+' : '-'}${formatIDR(tx.amount)}
+                  </span>
+                  <button onclick="deleteTransaction('${tx.id}')" title="Hapus Transaksi" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2"/></svg>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function setTxTypeFilter(val) { txFilter.type = val; renderCurrentTab(); }
+    function setTxCatFilter(val) { txFilter.category = val; renderCurrentTab(); }
+    function setTxSearch(val) { txFilter.search = val; renderCurrentTab(); }
+
+    function deleteTransaction(id) {
+      const idx = appState.transactions.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const tx = appState.transactions[idx];
+      // Revert wallet balance
+      const wallet = appState.wallets.find(w => w.name === tx.wallet);
+      if (wallet) {
+        wallet.balance += (tx.type === 'income' ? -tx.amount : tx.amount);
+      }
+      appState.transactions.splice(idx, 1);
+      saveState();
+      renderCurrentTab();
+      showToast('Transaksi dihapus & saldo diperbarui', 'danger');
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 3: MONITORING HUTANG & RASIO HUTANG
+    // -------------------------------------------------------------------------
+    function renderDebtView(m) {
+      const dtiIdeal = m.dtiRatio <= 30;
+      const darIdeal = m.darRatio <= 50;
+
+      // Payoff Simulator calculation
+      const activeDebts = appState.debts
+        .map(d => ({ ...d, remaining: Math.max(0, d.totalPrincipal - d.paidAmount) }))
+        .filter(d => d.remaining > 0);
+
+      const sortedDebts = [...activeDebts].sort((a, b) =>
+        debtPayoffStrategy === 'avalanche' ? b.interestRate - a.interestRate : a.remaining - b.remaining
+      );
+
+      const totalBaseInstallment = activeDebts.reduce((s, d) => s + d.monthlyInstallment, 0);
+      const standardMonths = totalBaseInstallment > 0 ? Math.ceil(m.totalRemainingDebt / totalBaseInstallment) : 0;
+      const acceleratedMonths = (totalBaseInstallment + extraMonthlyPayoff) > 0
+        ? Math.ceil(m.totalRemainingDebt / (totalBaseInstallment + extraMonthlyPayoff))
+        : 0;
+      const monthsSaved = Math.max(0, standardMonths - acceleratedMonths);
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Monitoring Hutang & Kesehatan Rasio</h2>
+            <p class="text-xs text-slate-500">Kontrol sisa pokok hutang, rasio cicilan terhadap penghasilan, dan simulasi bebas hutang</p>
+          </div>
+          <button onclick="openQuickModal('hutang')" class="px-5 py-3 rounded-xl nusantara-gradient text-white font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 hover:opacity-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Catat Pinjaman / Hutang Baru</span>
+          </button>
+        </div>
+
+        <!-- Debt Health Ratio Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Total Sisa Hutang -->
+          <div class="nusantara-luxe-light rounded-3xl p-6 text-nusantara-950 flex flex-col justify-between relative overflow-hidden">
+            <div class="h-1 w-full bg-gradient-to-r from-nusantara-900 to-emas-400 absolute top-0 inset-x-0"></div>
+            <div>
+              <span class="text-xs font-bold text-nusantara-800 uppercase tracking-wider">Total Sisa Hutang Aktif</span>
+              <p class="text-2xl sm:text-3xl font-extrabold text-nusantara-950 mt-2 tabular-nums">${formatIDR(m.totalRemainingDebt)}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs">
+              <span class="text-slate-600 font-medium">Total Cicilan / Bulan</span>
+              <span class="font-extrabold text-emas-600 tabular-nums">${formatIDR(m.totalMonthlyInstallment)}</span>
+            </div>
+          </div>
+
+          <!-- Debt to Income Ratio (DTI) -->
+          <div class="app-card rounded-3xl p-6 flex flex-col justify-between">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-bold text-slate-400 uppercase">Rasio Cicilan / Pemasukan (DTI)</span>
+                <p class="text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">${m.dtiRatio.toFixed(1)}%</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${dtiIdeal ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                ${dtiIdeal ? 'Aman (≤ 30%)' : 'Melebihi 30%'}
+              </span>
+            </div>
+            <div class="mt-4 space-y-1.5">
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full ${dtiIdeal ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${Math.min(100, m.dtiRatio * 2)}%"></div>
+              </div>
+              <p class="text-[11px] text-slate-500">Batas sehat perbankan maksimal 30% dari total penghasilan bulanan.</p>
+            </div>
+          </div>
+
+          <!-- Debt to Asset Ratio (DAR) -->
+          <div class="app-card rounded-3xl p-6 flex flex-col justify-between">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-bold text-slate-400 uppercase">Rasio Hutang / Aset (DAR)</span>
+                <p class="text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">${m.darRatio.toFixed(1)}%</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${darIdeal ? 'bg-nusantara-50 text-nusantara-800' : 'bg-amber-50 text-amber-700'}">
+                ${darIdeal ? 'Solvabel (≤ 50%)' : 'Leverage Tinggi'}
+              </span>
+            </div>
+            <div class="mt-4 space-y-1.5">
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full bg-nusantara-700" style="width: ${Math.min(100, m.darRatio)}%"></div>
+              </div>
+              <p class="text-[11px] text-slate-500">Mengukur seberapa besar total aset Anda dibiayai oleh kewajiban hutang.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Daftar Pinjaman & Cicilan -->
+        <section class="space-y-4">
+          <h3 class="text-base font-bold text-slate-900">Rincian Hutang & Sisa Cicilan</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${appState.debts.map(d => {
+              const remaining = Math.max(0, d.totalPrincipal - d.paidAmount);
+              const pctPaid = Math.min(100, Math.round((d.paidAmount / Math.max(1, d.totalPrincipal)) * 100));
+              const isPaidOff = remaining === 0;
+              return `
+                <div class="app-card rounded-3xl p-6 flex flex-col justify-between space-y-4 ${isPaidOff ? 'opacity-75 bg-emerald-50/30' : ''}">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-md bg-nusantara-50 text-nusantara-800 text-[11px] font-bold">${d.category}</span>
+                        <span class="text-xs font-semibold text-slate-500">Bunga ${d.interestRate}%/thn</span>
+                      </div>
+                      <h4 class="text-base font-extrabold text-slate-900 mt-1.5">${d.name}</h4>
+                      <p class="text-xs text-slate-500">Kreditur: ${d.lender} • ${d.dueDate}</p>
+                    </div>
+                    <button onclick="deleteDebt('${d.id}')" class="text-slate-400 hover:text-rose-600 p-1" title="Hapus Data Hutang">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    </button>
+                  </div>
+
+                  <!-- Progress Bar -->
+                  <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold">
+                      <span class="text-emerald-700">Terbayar ${pctPaid}% (${formatIDR(d.paidAmount, true)})</span>
+                      <span class="text-slate-500">Total: ${formatIDR(d.totalPrincipal, true)}</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full ${isPaidOff ? 'bg-emerald-500' : 'nusantara-gradient'}" style="width: ${pctPaid}%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Sisa Hutang & Action -->
+                  <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p class="text-[11px] font-semibold text-slate-400 uppercase">Masih Sisa Hutang</p>
+                      <p class="text-lg font-extrabold tabular-nums ${isPaidOff ? 'text-emerald-600' : 'text-rose-600'}">
+                        ${isPaidOff ? 'LUNAS 🎉' : formatIDR(remaining)}
+                      </p>
+                    </div>
+                    ${!isPaidOff ? `
+                      <button onclick="openPayDebtModal('${d.id}')" class="px-4 py-2.5 rounded-xl bg-nusantara-900 hover:bg-nusantara-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Bayar Cicilan (${formatIDR(d.monthlyInstallment, true)})</span>
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Simulator Percepatan Pelunasan Hutang -->
+        <section class="app-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emas-100 text-emas-600 text-[11px] font-bold">Perencana Bebas Hutang</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Simulator Percepatan Pelunasan</h3>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+              <button onclick="setDebtStrategy('avalanche')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${debtPayoffStrategy === 'avalanche' ? 'bg-white text-nusantara-900 shadow-xs' : 'text-slate-600'}">Avalanche (Bunga Tertinggi)</button>
+              <button onclick="setDebtStrategy('snowball')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${debtPayoffStrategy === 'snowball' ? 'bg-white text-nusantara-900 shadow-xs' : 'text-slate-600'}">Snowball (Saldo Terkecil)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center bg-nusantara-50/70 p-5 rounded-2xl border border-nusantara-100">
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-slate-700 flex justify-between">
+                <span>Dana Ekstra / Bulan:</span>
+                <span class="text-nusantara-800 font-extrabold tabular-nums">${formatIDR(extraMonthlyPayoff)}</span>
+              </label>
+              <input type="range" min="0" max="10000000" step="250000" value="${extraMonthlyPayoff}" oninput="updateExtraPayoff(this.value)" class="w-full accent-nusantara-800 cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-400 font-semibold">
+                <span>Rp 0</span>
+                <span>Rp 5 Jt</span>
+                <span>Rp 10 Jt</span>
+              </div>
+            </div>
+
+            <div class="text-center md:border-x border-slate-200 px-4">
+              <p class="text-xs text-slate-500">Estimasi Waktu Lunas</p>
+              <p class="text-2xl font-extrabold text-nusantara-900 mt-1">${acceleratedMonths} Bulan</p>
+              <p class="text-xs font-bold text-emerald-600 mt-0.5">Lebih cepat ${monthsSaved} bulan dari jadwal!</p>
+            </div>
+
+            <div>
+              <p class="text-xs font-bold text-slate-700 mb-1">Prioritas Pelunasan #1:</p>
+              ${sortedDebts[0] ? `
+                <div class="p-3 rounded-xl bg-white border border-slate-200">
+                  <p class="text-xs font-extrabold text-nusantara-900">${sortedDebts[0].name}</p>
+                  <p class="text-[11px] text-slate-500">Sisa: ${formatIDR(sortedDebts[0].remaining)} • Bunga ${sortedDebts[0].interestRate}%</p>
+                </div>
+              ` : '<p class="text-xs text-emerald-600 font-bold">Semua hutang telah lunas!</p>'}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function setDebtStrategy(s) { debtPayoffStrategy = s; renderCurrentTab(); }
+    function updateExtraPayoff(val) { extraMonthlyPayoff = Number(val); renderCurrentTab(); }
+
+    function deleteDebt(id) {
+      appState.debts = appState.debts.filter(d => d.id !== id);
+      saveState();
+      renderCurrentTab();
+      showToast('Data hutang dihapus', 'danger');
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 4: MONITORING INVESTASI REALTIME
+    // -------------------------------------------------------------------------
+    function renderInvestmentView(m) {
+      const assetCategories = [
+        { id: 'all', label: 'Semua Instrumen' },
+        { id: 'Saham Indo (IDX)', label: 'Saham Indo (IDX)' },
+        { id: 'Saham US', label: 'Saham US' },
+        { id: 'Emas (Pegadaian & Treasury)', label: 'Emas Pegadaian & Treasury' },
+        { id: 'Obligasi & SBN', label: 'Obligasi & SBN' },
+        { id: 'Reksa Dana', label: 'Reksa Dana' },
+        { id: 'Aset Kripto', label: 'Kripto' }
+      ];
+
+      const filteredInvestments = invFilter === 'all'
+        ? appState.investments
+        : appState.investments.filter(inv => inv.assetClass === invFilter);
+
+      const filteredValue = filteredInvestments.reduce((s, inv) => s + inv.units * inv.currentPrice, 0);
+      const filteredCost = filteredInvestments.reduce((s, inv) => s + inv.units * inv.avgBuyPrice, 0);
+      const filteredPnL = filteredValue - filteredCost;
+      const filteredPnLPct = filteredCost > 0 ? (filteredPnL / filteredCost) * 100 : 0;
+
+      return `
+        <!-- Realtime Ticker Tape -->
+        <div class="bg-nusantara-950 text-white rounded-2xl py-2.5 px-4 overflow-hidden border border-nusantara-800 shadow-sm">
+          ${appState.investments.length === 0 ? `
+            <div class="text-xs font-semibold text-amber-300 text-center">
+              Portofolio Investasi Kosong • Klik "Beli / Tambah Aset" untuk mulai memantau Saham Indo, Saham US, Emas Pegadaian/Treasury & Obligasi
+            </div>
+          ` : `
+            <div class="animate-ticker flex items-center gap-8 text-xs font-semibold tabular-nums">
+              ${[...appState.investments, ...appState.investments].map(inv => {
+                const diffPct = ((inv.currentPrice - inv.prevPrice) / inv.prevPrice) * 100;
+                const isUp = diffPct >= 0;
+                return `
+                  <div class="flex items-center gap-2 whitespace-nowrap">
+                    <span class="font-extrabold text-amber-300">${inv.ticker}</span>
+                    <span>${formatIDR(inv.currentPrice)}</span>
+                    <span class="${isUp ? 'text-emerald-400' : 'text-rose-400'} font-bold">
+                      ${isUp ? '▲' : '▼'} ${Math.abs(diffPct).toFixed(2)}%
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- Header & Live Market Toggle -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Portofolio Investasi Realtime</h2>
+            <p class="text-xs text-slate-500">Saham Indo, Saham US, Emas Pegadaian & Treasury, Obligasi SBN, Reksa Dana & Kripto</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="toggleLiveMarket()" class="px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center gap-2 transition ${appState.liveMarketActive ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-100 border-slate-200 text-slate-600'}">
+              <span class="w-2 h-2 rounded-full ${appState.liveMarketActive ? 'bg-emerald-500 animate-ping' : 'bg-slate-400'}"></span>
+              <span>${appState.liveMarketActive ? 'Live Market: AKTIF' : 'Live Market: JEDA'}</span>
+            </button>
+            <button onclick="simulateMarketTick(true)" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+              Refresh Harga
+            </button>
+            <button onclick="openQuickModal('investasi')" class="px-4 py-2.5 rounded-xl nusantara-gradient text-white text-xs font-bold shadow-md flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Beli / Tambah Aset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          ${assetCategories.map(cat => {
+            const active = invFilter === cat.id;
+            return `
+              <button onclick="setInvFilter('${cat.id}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'bg-nusantara-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-nusantara-50'}">
+                ${cat.label}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Portfolio Summary Banner (Teks Biru Tua & Emas Tajam) -->
+        <section class="nusantara-luxe-light nusantara-card-pattern rounded-3xl p-6 sm:p-7 text-nusantara-950 grid grid-cols-1 md:grid-cols-3 gap-6 relative overflow-hidden">
+          <div class="h-1.5 w-full bg-gradient-to-r from-nusantara-900 via-nusantara-600 to-emas-400 absolute top-0 inset-x-0"></div>
+          <div>
+            <span class="text-xs text-nusantara-800 font-bold uppercase tracking-wider">${invFilter === 'all' ? 'Nilai Pasar Seluruh Portofolio' : 'Nilai Pasar ' + invFilter}</span>
+            <p class="text-3xl sm:text-4xl font-extrabold text-nusantara-950 mt-1.5 tabular-nums">${formatIDR(filteredValue)}</p>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 font-bold uppercase tracking-wider">Total Modal Pokok</span>
+            <p class="text-2xl font-extrabold text-slate-800 mt-1.5 tabular-nums">${formatIDR(filteredCost)}</p>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 font-bold uppercase tracking-wider">Keuntungan / Kerugian (Floating P&L)</span>
+            <div class="flex items-baseline gap-2.5 mt-1.5">
+              <p class="text-2xl font-extrabold tabular-nums ${filteredPnL >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                ${filteredPnL >= 0 ? '+' : ''}${formatIDR(filteredPnL)}
+              </p>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${filteredPnL >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'} tabular-nums">
+                ${filteredPnLPct >= 0 ? '+' : ''}${filteredPnLPct.toFixed(2)}%
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Asset Holdings Table / Cards -->
+        <section class="app-card rounded-3xl overflow-hidden">
+          <div class="p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">Daftar Kepemilikan Aset (${filteredInvestments.length} Instrumen)</h3>
+            <span class="text-[11px] font-semibold text-slate-400">Update harga pasar otomatis setiap 3.5 detik</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                  <th class="py-3.5 px-6">Aset / Platform</th>
+                  <th class="py-3.5 px-4 text-right">Harga Beli Avg</th>
+                  <th class="py-3.5 px-4 text-right">Harga Pasar Live</th>
+                  <th class="py-3.5 px-4 text-center">Tren 7H</th>
+                  <th class="py-3.5 px-4 text-right">Nilai Aset</th>
+                  <th class="py-3.5 px-6 text-right">Return (P&L)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                ${filteredInvestments.length === 0 ? `
+                  <tr>
+                    <td colspan="6" class="py-10 text-center text-xs text-slate-500">
+                      Belum ada aset pada kategori <strong>${invFilter}</strong>. Klik <strong>"Beli / Tambah Aset"</strong> untuk mencatatnya.
+                    </td>
+                  </tr>
+                ` : filteredInvestments.map(inv => {
+                  const totalVal = inv.units * inv.currentPrice;
+                  const totalCost = inv.units * inv.avgBuyPrice;
+                  const pnl = totalVal - totalCost;
+                  const pnlPct = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
+                  const tickUp = inv.currentPrice >= inv.prevPrice;
+
+                  // Sparkline SVG polyline
+                  const minS = Math.min(...inv.sparkline);
+                  const maxS = Math.max(...inv.sparkline);
+                  const rangeS = Math.max(1, maxS - minS);
+                  const points = inv.sparkline.map((val, i) => {
+                    const x = (i / (inv.sparkline.length - 1)) * 70;
+                    const y = 24 - ((val - minS) / rangeS) * 20;
+                    return `${x.toFixed(1)},${y.toFixed(1)}`;
+                  }).join(' ');
+
+                  return `
+                    <tr id="inv-row-${inv.id}" class="hover:bg-slate-50/70 transition">
+                      <td class="py-4 px-6">
+                        <div class="flex items-center gap-3">
+                          <div class="w-10 h-10 rounded-xl bg-nusantara-50 border border-nusantara-200 text-nusantara-950 font-extrabold text-xs flex items-center justify-center shrink-0">
+                            ${inv.ticker.substring(0, 4)}
+                          </div>
+                          <div>
+                            <p class="font-bold text-slate-900">${inv.name}</p>
+                            <p class="text-xs text-slate-500"><span class="font-semibold text-nusantara-800">${inv.assetClass}</span> • <strong class="text-slate-700">${inv.units} ${inv.unitLabel}</strong></p>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-4 px-4 text-right font-semibold text-slate-600 tabular-nums">${formatIDR(inv.avgBuyPrice)}</td>
+                      <td class="py-4 px-4 text-right tabular-nums">
+                        <p class="font-extrabold text-nusantara-950">${formatIDR(inv.currentPrice)}</p>
+                        <span class="text-[11px] font-bold ${tickUp ? 'text-emerald-600' : 'text-rose-600'}">
+                          ${tickUp ? '▲ Naik' : '▼ Turun'}
+                        </span>
+                      </td>
+                      <td class="py-4 px-4">
+                        <svg viewBox="0 0 70 28" class="w-20 h-7 mx-auto overflow-visible">
+                          <polyline fill="none" stroke="${pnl >= 0 ? '#0D9488' : '#E11D48'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
+                        </svg>
+                      </td>
+                      <td class="py-4 px-4 text-right font-extrabold text-nusantara-950 tabular-nums">${formatIDR(totalVal)}</td>
+                      <td class="py-4 px-6 text-right tabular-nums">
+                        <p class="font-extrabold ${pnl >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                          ${pnl >= 0 ? '+' : ''}${formatIDR(pnl)}
+                        </p>
+                        <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ${pnl >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                          ${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%
+                        </span>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function setInvFilter(cat) {
+      invFilter = cat;
+      renderCurrentTab();
+    }
+
+    function toggleLiveMarket() {
+      appState.liveMarketActive = !appState.liveMarketActive;
+      saveState();
+      renderCurrentTab();
+      showToast(appState.liveMarketActive ? 'Live Market Feed diaktifkan' : 'Live Market Feed dijeda');
+    }
+
+    function simulateMarketTick(manual = false) {
+      if (!appState.liveMarketActive && !manual) return;
+      appState.investments.forEach(inv => {
+        inv.prevPrice = inv.currentPrice;
+        // Volatility based on asset class
+        let maxVol = 0.006; // 0.6%
+        if (inv.assetClass === 'Aset Kripto') maxVol = 0.015;
+        if (inv.assetClass === 'Saham US') maxVol = 0.009;
+        if (inv.assetClass === 'Obligasi & SBN' || inv.assetClass === 'Reksa Dana') maxVol = 0.001;
+
+        const changePct = (Math.random() * 2 - 0.96) * maxVol;
+        inv.currentPrice = Math.max(100, Math.round(inv.currentPrice * (1 + changePct)));
+        inv.sparkline.push(inv.currentPrice);
+        if (inv.sparkline.length > 10) inv.sparkline.shift();
+      });
+      saveState();
+
+      if (currentTab === 'investasi' || currentTab === 'dashboard') {
+        renderCurrentTab();
+      } else {
+        const m = getMetrics();
+        const badge = document.getElementById('header-portfolio-badge');
+        if (badge) badge.textContent = `${m.portfolioPnLPct >= 0 ? '+' : ''}${m.portfolioPnLPct.toFixed(2)}%`;
+      }
+      if (manual) showToast('Harga pasar diperbarui secara realtime');
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 5: CATATAN KEUNTUNGAN BISNIS
+    // -------------------------------------------------------------------------
+    function renderBusinessView(m) {
+      const maxBizChart = Math.max(...appState.business.monthlyProfitChart.map(c => c.revenue), 1);
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-emas-100 text-emas-600 text-[11px] font-bold">Unit Usaha Terpisah</span>
+              <h2 class="text-xl font-extrabold text-slate-900">${appState.business.businessName}</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Pembukuan omzet kotor, HPP modal produk, operasional, dan laba bersih usaha</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="openOwnerDrawModal()" class="px-4 py-2.5 rounded-xl bg-emas-500 hover:bg-emas-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <span>Tarik Laba ke Pribadi</span>
+            </button>
+            <button onclick="openQuickModal('bisnis')" class="px-4 py-2.5 rounded-xl nusantara-gradient text-white text-xs font-bold shadow-md flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Catat Transaksi Bisnis</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Business P&L KPI Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="app-card rounded-2xl p-5">
+            <span class="text-xs font-bold text-slate-400 uppercase">Omzet / Pendapatan</span>
+            <p class="text-2xl font-extrabold text-nusantara-900 mt-2 tabular-nums">${formatIDR(m.bizRevenue)}</p>
+            <p class="text-xs text-slate-500 mt-1">Saldo Kas Bisnis: <strong class="text-slate-800">${formatIDR(appState.business.cashBalance)}</strong></p>
+          </div>
+          <div class="app-card rounded-2xl p-5">
+            <span class="text-xs font-bold text-slate-400 uppercase">HPP / Modal Produk</span>
+            <p class="text-2xl font-extrabold text-slate-800 mt-2 tabular-nums">${formatIDR(m.bizCogs)}</p>
+            <p class="text-xs text-slate-500 mt-1">Laba Kotor: <strong class="text-emerald-600">${formatIDR(m.bizRevenue - m.bizCogs)}</strong></p>
+          </div>
+          <div class="app-card rounded-2xl p-5">
+            <span class="text-xs font-bold text-slate-400 uppercase">Biaya Operasional</span>
+            <p class="text-2xl font-extrabold text-rose-600 mt-2 tabular-nums">${formatIDR(m.bizOpex)}</p>
+            <p class="text-xs text-slate-500 mt-1">Gaji, Iklan, Kemasan & Listrik</p>
+          </div>
+          <div class="nusantara-luxe-light rounded-2xl p-5 text-nusantara-950 relative overflow-hidden">
+            <div class="h-1 w-full bg-gradient-to-r from-nusantara-900 to-emas-400 absolute top-0 inset-x-0"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-nusantara-800 uppercase">Laba Bersih (Net Profit)</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">${m.bizMargin.toFixed(1)}%</span>
+            </div>
+            <p class="text-2xl font-extrabold text-nusantara-950 mt-2 tabular-nums">${formatIDR(m.bizNetProfit)}</p>
+            <p class="text-xs text-emas-600 font-bold mt-1">Siap diputar atau ditarik dividen</p>
+          </div>
+        </section>
+
+        <!-- Business Chart & Ledger -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Monthly Revenue vs Net Profit Chart -->
+          <div class="app-card rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Performa Laba 6 Bulan</h3>
+              <p class="text-xs text-slate-500">Omzet Kotor vs Laba Bersih Usaha</p>
+            </div>
+
+            <div class="grid grid-cols-6 gap-2.5 items-end h-48 pt-4 border-b border-slate-100 my-4">
+              ${appState.business.monthlyProfitChart.map(c => {
+                const revH = Math.max(10, Math.round((c.revenue / maxBizChart) * 100));
+                const profH = Math.max(10, Math.round((c.profit / maxBizChart) * 100));
+                return `
+                  <div class="flex flex-col items-center gap-2 h-full justify-end">
+                    <div class="w-full flex items-end justify-center gap-1 h-36">
+                      <div style="height:${revH}%" title="Omzet: ${formatIDR(c.revenue)}" class="w-3 rounded-t-md bg-nusantara-200"></div>
+                      <div style="height:${profH}%" title="Laba: ${formatIDR(c.profit)}" class="w-3 rounded-t-md bg-emerald-500"></div>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500">${c.month}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex items-center justify-center gap-5 text-xs font-semibold">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-nusantara-200"></span>Omzet</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-emerald-500"></span>Laba Bersih</span>
+            </div>
+          </div>
+
+          <!-- Business Transactions Ledger -->
+          <div class="app-card rounded-3xl p-6 lg:col-span-2 space-y-4">
+            <h3 class="text-base font-bold text-slate-900">Buku Kas & Catatan Transaksi Bisnis</h3>
+            <div class="divide-y divide-slate-100">
+              ${appState.business.records.length === 0 ? `
+                <div class="py-10 text-center space-y-2">
+                  <p class="text-sm font-bold text-slate-700">Belum ada pembukuan bisnis</p>
+                  <p class="text-xs text-slate-500">Klik <strong>Catat Transaksi Bisnis</strong> untuk mencatat omzet penjualan, HPP modal, atau biaya operasional usaha Anda.</p>
+                </div>
+              ` : appState.business.records.map(r => {
+                const badgeMap = {
+                  revenue: { label: 'Penjualan / Omzet', cls: 'bg-emerald-50 text-emerald-700', sign: '+', amtCls: 'text-emerald-600' },
+                  cogs: { label: 'HPP / Modal', cls: 'bg-amber-50 text-amber-700', sign: '-', amtCls: 'text-slate-800' },
+                  opex: { label: 'Biaya Operasional', cls: 'bg-rose-50 text-rose-700', sign: '-', amtCls: 'text-rose-600' }
+                };
+                const st = badgeMap[r.type] || badgeMap.opex;
+                return `
+                  <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${st.cls}">${st.label}</span>
+                        <span class="text-[11px] text-slate-400">${r.date}</span>
+                      </div>
+                      <p class="text-sm font-bold text-slate-900 mt-1 truncate">${r.title}</p>
+                      <p class="text-xs text-slate-500">${r.notes}</p>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                      <span class="text-sm font-extrabold tabular-nums ${st.amtCls}">${st.sign}${formatIDR(r.amount)}</span>
+                      <button onclick="deleteBizRecord('${r.id}')" class="p-1.5 text-slate-400 hover:text-rose-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function deleteBizRecord(id) {
+      const idx = appState.business.records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      const rec = appState.business.records[idx];
+      appState.business.cashBalance += (rec.type === 'revenue' ? -rec.amount : rec.amount);
+      appState.business.records.splice(idx, 1);
+      saveState();
+      renderCurrentTab();
+      showToast('Catatan bisnis dihapus', 'danger');
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 6: PENGATURAN & BACKUP DATA
+    // -------------------------------------------------------------------------
+    function renderSettingsView() {
+      return `
+        <div class="max-w-2xl mx-auto space-y-6">
+          <div class="app-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex items-center gap-4 border-b border-slate-100 pb-5">
+              <div class="w-14 h-14 rounded-2xl nusantara-gradient flex items-center justify-center text-white font-extrabold text-xl shadow-md">mF</div>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">myFin App</h2>
+                <p class="text-xs text-slate-500 font-medium">partner of financial • Versi Profesional 2.0</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Unit Bisnis / Usaha Anda</label>
+                <div class="flex gap-2">
+                  <input id="setting-biz-name" type="text" value="${appState.business.businessName}" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+                  <button onclick="updateBizName()" class="px-4 py-2.5 rounded-xl bg-nusantara-900 text-white text-xs font-bold">Simpan</button>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-bold text-slate-900">Pasang sebagai Aplikasi (HP & Desktop)</h3>
+                  <button onclick="triggerPWAInstall()" class="px-3.5 py-2 rounded-xl nusantara-gradient text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+                    Install Sekarang
+                  </button>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  <strong>myFin App</strong> sudah dilengkapi <em>Web App Manifest</em> & <em>Offline Engine</em> sehingga dapat dipasang langsung dengan ikon resmi <strong>myFin</strong>:<br/>
+                  • <strong>Android (Chrome):</strong> Klik tombol <em>"Install Sekarang"</em> atau menu (⋮) → <em>"Install App / Tambahkan ke Layar Utama"</em>.<br/>
+                  • <strong>iPhone / iPad (Safari):</strong> Ketuk ikon <em>Share</em> (kotak panah ke atas) → pilih <em>"Add to Home Screen"</em>.<br/>
+                  • <strong>Laptop / PC (Chrome / Edge):</strong> Klik ikon <em>Install</em> di bilah alamat atas.
+                </p>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 space-y-3">
+                <h3 class="text-sm font-bold text-slate-900">Manajemen & Cadangan Data</h3>
+                <p class="text-xs text-slate-500">Semua catatan keuangan Anda tersimpan otomatis di memori perangkat ini. Anda dapat mengunduh laporan JSON atau mengosongkan ulang seluruh data.</p>
+                <div class="flex flex-wrap gap-3 pt-2">
+                  <button onclick="exportDataJSON()" class="px-4 py-2.5 rounded-xl bg-nusantara-50 text-nusantara-900 border border-nusantara-200 text-xs font-bold hover:bg-nusantara-100 transition">
+                    Unduh Backup Data (.JSON)
+                  </button>
+                  <button onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100 transition">
+                    Kosongkan Semua Data (Reset Rp 0)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openEditWalletModal(walletId) {
+      const w = appState.wallets.find(item => item.id === walletId);
+      if (!w) return;
+      document.getElementById('sec-modal-title').textContent = 'Atur Rekening & Saldo Awal';
+      document.getElementById('sec-modal-body').innerHTML = `
+        <form onsubmit="confirmEditWallet(event, '${w.id}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Rekening / Dompet</label>
+            <input type="text" id="edit-wallet-name" value="${w.name}" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Saldo Saat Ini (Rp)</label>
+            <input type="number" id="edit-wallet-bal" value="${w.balance}" min="0" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base font-extrabold tabular-nums" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl nusantara-gradient text-white font-bold text-sm">Simpan Rekening</button>
+        </form>
+      `;
+      document.getElementById('secondary-modal').classList.remove('hidden');
+    }
+
+    function confirmEditWallet(e, walletId) {
+      e.preventDefault();
+      const w = appState.wallets.find(item => item.id === walletId);
+      if (w) {
+        w.name = document.getElementById('edit-wallet-name').value.trim();
+        w.balance = Number(document.getElementById('edit-wallet-bal').value);
+      }
+      saveState();
+      closeSecondaryModal();
+      renderCurrentTab();
+      showToast('Rekening & saldo berhasil diperbarui');
+    }
+
+    function updateBizName() {
+      const val = document.getElementById('setting-biz-name').value.trim();
+      if (val) {
+        appState.business.businessName = val;
+        saveState();
+        showToast('Nama bisnis berhasil diperbarui');
+      }
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `myFin-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File backup JSON berhasil diunduh');
+    }
+
+    function resetDemoData() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderCurrentTab();
+      showToast('Data berhasil dikembalikan ke pengaturan awal');
+    }
+
+    // =========================================================================
+    // 8. PWA INSTALL ENGINE & APP INITIALIZATION
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function setupPWA() {
+      try {
+        // Generate crisp 512x512 PNG icon with myFin logo on canvas for native home screen icon
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // Rounded Royal Nusantara Blue background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Draw stylized myFin M monogram
+        const grad = ctx.createLinearGradient(90, 90, 420, 420);
+        grad.addColorStop(0, '#1967D2');
+        grad.addColorStop(0.55, '#0D4796');
+        grad.addColorStop(1, '#072B5E');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(105, 115, 76, 245, 38);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.roundRect(331, 115, 76, 185, 38);
+        ctx.fill();
+
+        // Diagonal strokes of M
+        ctx.lineWidth = 74;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(143, 155);
+        ctx.lineTo(256, 275);
+        ctx.lineTo(369, 155);
+        ctx.stroke();
+
+        // Signature dot
+        ctx.beginPath();
+        ctx.arc(369, 355, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        const iconDataUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('pwa-apple-icon');
+        if (appleIcon) appleIcon.href = iconDataUrl;
+
+        // Dynamic Web App Manifest
+        const manifest = {
+          name: 'myFin App — partner of financial',
+          short_name: 'myFin App',
+          description: 'Aplikasi Keuangan Pribadi, Hutang, Investasi Realtime & Bisnis',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#F2F6FC',
+          theme_color: '#0A3670',
+          icons: [
+            { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        // Listen for native browser install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+        });
+      } catch (err) {
+        console.warn('PWA setup notice:', err);
+      }
+    }
+
+    async function triggerPWAInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast('myFin App sedang dipasang ke perangkat Anda!');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        // Show clear visual installation guide modal for mobile/desktop browsers
+        document.getElementById('sec-modal-title').textContent = 'Install myFin App ke Layar Utama';
+        document.getElementById('sec-modal-body').innerHTML = `
+          <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+            <div class="p-3.5 rounded-2xl bg-nusantara-50 border border-nusantara-100 text-nusantara-950 font-semibold">
+              Jadikan <strong>myFin App</strong> aplikasi mandiri layar penuh tanpa bilah browser:
+            </div>
+            <div class="p-3 rounded-xl border border-slate-200 space-y-1">
+              <p class="font-extrabold text-slate-900">1. Pengguna Android (Chrome)</p>
+              <p>Ketuk ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas browser → pilih <strong>"Install App"</strong> atau <strong>"Tambahkan ke Layar Utama"</strong>.</p>
+            </div>
+            <div class="p-3 rounded-xl border border-slate-200 space-y-1">
+              <p class="font-extrabold text-slate-900">2. Pengguna iPhone / iPad (Safari)</p>
+              <p>Ketuk tombol <strong>Share (kotak panah ke atas)</strong> di bagian bawah → pilih <strong>"Add to Home Screen"</strong>.</p>
+            </div>
+            <div class="p-3 rounded-xl border border-slate-200 space-y-1">
+              <p class="font-extrabold text-slate-900">3. Pengguna Laptop / PC (Chrome / Edge)</p>
+              <p>Klik ikon <strong>Install (layar dengan panah bawah)</strong> di ujung kanan bilah alamat URL.</p>
+            </div>
+            <button onclick="closeSecondaryModal()" class="w-full py-3 rounded-xl nusantara-gradient text-white font-bold text-sm mt-2">
+              Mengerti
+            </button>
+          </div>
+        `;
+        document.getElementById('secondary-modal').classList.remove('hidden');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPWA();
+
+      // Set current Indonesian date
+      const dateEl = document.getElementById('header-date-display');
+      if (dateEl) {
+        const now = new Date();
+        dateEl.textContent = now.toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+
+      // Bind Navigation Listeners
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        if (btn.dataset.tab !== 'more') {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        }
+      });
+
+      // Sync privacy icon state
+      document.getElementById('eye-icon-open').classList.toggle('hidden', appState.privacyMode);
+      document.getElementById('eye-icon-closed').classList.toggle('hidden', !appState.privacyMode);
+      document.getElementById('privacy-label').textContent = appState.privacyMode ? 'Tampilkan' : 'Mode Privat';
+
+      // Initial render
+      updateNavStyles();
+      renderCurrentTab();
+
+      // Start Realtime Market Engine (updates every 3.5 seconds)
+      liveInterval = setInterval(() => {
+        simulateMarketTick(false);
+      }, 3500);
+    });
+  </script>
+</body>
+</html>
